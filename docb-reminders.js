@@ -1,4 +1,17 @@
 /* ============================================================
+   DOCB-REMINDERS.JS v2.15 — THE SHARE SHEET, MENDED FROM HERE (Wed 12/16/26;
+   the founder: the Share engine is pasted into about twenty pages' own
+   Settings; "I have to go through the entire website and replace all the
+   code injection files... like 20 places?"). No. Every page that carries
+   the Share engine already seats this organ, so the organ mends the old
+   engine (v2.1) where it stands, on every page at once:
+   1. CLOSE and the language button no longer sit on top of each other on
+      the Share sheet (two small style lines, for members and visitors).
+   2. PICK SOMEONE FROM MY PEOPLE is left off the Share sheet when the
+      member has no people saved.
+   A page that already holds engine v2.2 is left alone -- it does both itself.
+   No backend change, no page paste. Way back: v2.14 on GitHub.
+   Cumulative on:
    DOCB-REMINDERS.JS v2.14 — THE PICKER ON TOP (Tue 12/15/26; the founder,
    sharing a page: "I click Pick Someone From My People and nothing happens.
    It's totally dead... It wasn't dead, but it was invisible. When I closed
@@ -1171,10 +1184,44 @@
     _later: function (id) { advanceVeil(id); }
   };
 
+  /* ---------------- v2.15 THE SHARE SHEET, MENDED FROM HERE ---------------- */
+  var shareN_ = null, shareHost_ = null;
+  function shareCss_() {
+    try {
+      if (document.getElementById('drShareCss')) { return; }
+      var s = document.createElement('style'); s.id = 'drShareCss';
+      /* only the old engine's shape: CLOSE as a loose first child, before the top row */
+      s.textContent = '#gfShareIn > .gf-x{top:26px;right:18px;}#gfShareIn > .gf-x ~ .gf-top{padding-right:100px;}';
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+  function shareFix_() {
+    try {
+      var host = shareHost_; if (!host || !memberId()) { return; }
+      if (host.querySelector('.gf-top-r')) { return; }   /* engine v2.2 does this itself */
+      var b = host.querySelector('[data-g="people"]'); if (!b || b.style.display === 'none') { return; }
+      var line = b.nextElementSibling;
+      function show(on) { b.style.display = on ? '' : 'none'; if (line) { line.style.display = on ? '' : 'none'; } }
+      if (shareN_ !== null) { if (!shareN_) { show(false); } return; }
+      show(false);
+      pplPool_(function (pool) { shareN_ = (pool || []).length; if (shareN_ > 0 && b.parentNode) { show(true); } });
+    } catch (e) {}
+  }
+  function shareWatch_(tries) {
+    try {
+      var host = document.getElementById('gfShareIn');
+      if (!host) { if ((tries || 0) < 8) { setTimeout(function () { shareWatch_((tries || 0) + 1); }, 500); } return; }
+      if (shareHost_ === host) { return; }
+      shareHost_ = host;
+      new MutationObserver(shareFix_).observe(host, { childList: true });
+      shareFix_();
+    } catch (e) {}
+  }
+
   function bootBridge_() { try { if (/^\/pws\/?$/i.test(window.location.pathname || '')) { setTimeout(function () { bookLoad_(function () { keeperStrip_(); }); }, 1500); } } catch (e) {} }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { boot(); bootBridge_(); });
+    document.addEventListener('DOMContentLoaded', function () { boot(); bootBridge_(); shareCss_(); shareWatch_(0); });
   } else {
-    boot(); bootBridge_();
+    boot(); bootBridge_(); shareCss_(); shareWatch_(0);
   }
 })();
