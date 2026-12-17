@@ -1,4 +1,18 @@
 /* ============================================================
+   DOCB-REMINDERS.JS v2.14 — THE PICKER ON TOP (Tue 12/15/26; the founder,
+   sharing a page: "I click Pick Someone From My People and nothing happens.
+   It's totally dead... It wasn't dead, but it was invisible. When I closed
+   the share window, there was the Who?").
+   1. THE PICKER ON TOP. The WHO? picker stood at layer 9500; the Share
+      sheet that calls it stands at 2147483000, so the picker opened
+      underneath it. The picker now stands above every sheet in the house,
+      and the organ's small toast above the picker.
+   2. HOW MANY PEOPLE. A new public hand, DocBReminders.peopleCount(cb),
+      tells a page how many people the member has (house book + the dropped
+      address book), so a page can leave the MY PEOPLE door off when there
+      is no one behind it.
+   No backend change, no Main deployment. Way back: v2.13 on GitHub.
+   Cumulative on:
    DOCB-REMINDERS.JS v2.13 — THE STILL FORM (the Twilio bench, Sun 10/11/26
    night; the founder set a reminder for 7:15 and the list said 8:12; again,
    and it said 8:18 -- each time exactly one hour after he pressed Save).
@@ -885,7 +899,7 @@
       + '.drSel{width:auto;}'
       + '.drFRow{display:-webkit-flex;display:flex;gap:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;}'
       + '.drNew{display:inline-block;margin:0 0 10px;background:none;border:1px solid rgba(200,168,75,.5);color:#c8a84b;border-radius:999px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.1em;padding:8px 14px;cursor:pointer;}'
-      + '#drToast{position:fixed;left:50%;bottom:24px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:2500000;background:#14100a;border:1px solid #c8a84b;color:#f0e6cc;border-radius:10px;padding:10px 16px;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:16px;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.7);opacity:0;pointer-events:none;-webkit-transition:opacity .25s;transition:opacity .25s;}'
+      + '#drToast{position:fixed;left:50%;bottom:24px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:2147483640;background:#14100a;border:1px solid #c8a84b;color:#f0e6cc;border-radius:10px;padding:10px 16px;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:16px;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.7);opacity:0;pointer-events:none;-webkit-transition:opacity .25s;transition:opacity .25s;}'
       + '#drToast.on{opacity:1;}'
       + '.drGlow{-webkit-animation:drPulse 900ms ease-out;animation:drPulse 900ms ease-out;}'
       + '.drBkRow{display:flex;gap:8px;margin:6px 0 8px;flex-wrap:wrap;}'
@@ -897,7 +911,7 @@
       + '.drBkPen{background:none;border:1px solid rgba(200,168,75,.45);color:#c8a84b;border-radius:8px;font-size:14px;padding:6px 9px;cursor:pointer;min-height:36px;}'
       + '.drBkEdit{padding:6px 6px 10px;border-bottom:1px solid rgba(200,168,75,.15);}'
       + '.drBkEdit .drIn{margin:4px 0;font-size:16px;padding:8px 10px;}'
-      + '#drPeople{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9500;background:rgba(4,6,8,.86);display:none;align-items:center;justify-content:center;padding:16px 10px 96px;box-sizing:border-box;}'
+      + '#drPeople{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483600;background:rgba(4,6,8,.86);display:none;align-items:center;justify-content:center;padding:16px 10px 96px;box-sizing:border-box;}'
       + '#drPeople.on{display:flex;}'
       + '.drPPanel{width:100%;max-width:720px;max-height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#100c07 0%,#070809 100%);border:1px solid rgba(200,168,75,.55);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 30px rgba(200,168,75,.12);}'
       + '.drPHead{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;}'
@@ -1119,6 +1133,8 @@
     /* v2.8 THE PEOPLE HAND */
     pickPerson: function (cb, cmd) { pplOpen_(cb, cmd); },
     openBook: function () { pplOpen_(null); },
+    /* v2.14: how many people stand behind the MY PEOPLE door (house book + dropped address book) */
+    peopleCount: function (cb) { try { pplPool_(function (pool) { if (cb) { cb((pool || []).length); } }); } catch (eP) { if (cb) { cb(0); } } },
     _pickGuest: function () { pplOpen_(function (c) { guestsAppend_([c]); }, (lang() === 'es') ? '\u00bfA qui\u00e9n invitas?' : 'Who is invited?'); },
     houseBook: function (cb) { bookLoad_(cb); },
     addToHouse: function (c) { bookAdd_(c, true); },
